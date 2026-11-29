@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>{{ visitor.ip_address }} — SOC</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', monospace; }
+.header { background: #161b22; border-bottom: 1px solid #30363d; padding: 16px 32px; display: flex; align-items: center; gap: 12px; }
+.header a { color: #58a6ff; text-decoration: none; font-size: 14px; }
+.header h1 { font-size: 18px; color: #c9d1d9; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.info-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+.info-card h3 { font-size: 12px; color: #8b949e; text-transform: uppercase; margin-bottom: 16px; }
+.info-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #21262d; font-size: 13px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .key { color: #8b949e; }
+.info-row .val { color: #c9d1d9; font-weight: 500; }
+.threat { color: #f85149 !important; }
+.safe { color: #3fb950 !important; }
+.table-wrap { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+.table-wrap h2 { padding: 16px 20px; font-size: 14px; color: #8b949e; border-bottom: 1px solid #30363d; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #0d1117; padding: 8px 14px; text-align: left; font-size: 11px; color: #8b949e; text-transform: uppercase; }
+td { padding: 8px 14px; font-size: 12px; border-bottom: 1px solid #21262d; }
+tr:last-child td { border-bottom: none; }
+.s200 { color: #3fb950; } .s3 { color: #e3b341; } .s4, .s5 { color: #f85149; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/soc/">← SOC Dashboard</a>
+  <span style="color:#30363d">|</span>
+  <h1>{{ visitor.ip_address }}</h1>
+  {% if visitor.is_threat %}<span style="background:#3d1a1a;color:#f85149;border:1px solid #f85149;border-radius:4px;padding:3px 10px;font-size:12px">TƏHDID</span>{% endif %}
+</div>
+<div class="container">
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Coğrafi məlumat</h3>
+      <div class="info-row"><span class="key">Ölkə</span><span class="val">{{ visitor.country_name|default:"—" }} ({{ visitor.country_code|default:"—" }})</span></div>
+      <div class="info-row"><span class="key">Region</span><span class="val">{{ visitor.region|default:"—" }}</span></div>
+      <div class="info-row"><span class="key">Şəhər</span><span class="val">{{ visitor.city|default:"—" }}</span></div>
+      <div class="info-row"><span class="key">ISP</span><span class="val">{{ visitor.isp|default:"—" }}</span></div>
+      <div class="info-row"><span class="key">ASN</span><span class="val">{{ visitor.asn|default:"—" }}</span></div>
+    </div>
+    <div class="info-card">
+      <h3>Təhlükəsizlik</h3>
+      <div class="info-row"><span class="key">Abuse Score</span><span class="val {% if visitor.abuse_score >= 25 %}threat{% else %}safe{% endif %}">{% if visitor.abuse_score == -1 %}Yoxlanılmayıb{% else %}{{ visitor.abuse_score }}/100{% endif %}</span></div>
+      <div class="info-row"><span class="key">Təhdid</span><span class="val {% if visitor.is_threat %}threat{% else %}safe{% endif %}">{% if visitor.is_threat %}Bəli — TƏHLÜKƏLİ{% else %}Xeyr — Təmiz{% endif %}</span></div>
+      <div class="info-row"><span class="key">İlk görüş</span><span class="val">{{ visitor.first_seen|date:"d.m.Y H:i" }}</span></div>
+      <div class="info-row"><span class="key">Son görüş</span><span class="val">{{ visitor.last_seen|date:"d.m.Y H:i" }}</span></div>
+      <div class="info-row"><span class="key">Sorğu sayı</span><span class="val">{{ visitor.request_count }}</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <h2>Son 100 Sorğu</h2>
+    <table>
+      <thead><tr><th>Vaxt</th><th>Metod</th><th>Yol</th><th>Status</th><th>ms</th><th>User Agent</th></tr></thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td style="color:#8b949e;white-space:nowrap">{{ e.timestamp|date:"d.m H:i:s" }}</td>
+          <td style="color:#58a6ff">{{ e.method }}</td>
+          <td>{{ e.path }}</td>
+          <td class="s{{ e.status_code|stringformat:'s'|slice:':1' }}">{{ e.status_code }}</td>
+          <td style="color:#8b949e">{{ e.response_ms }}</td>
+          <td style="color:#8b949e;font-size:11px">{{ e.user_agent|truncatechars:60 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:#8b949e;padding:24px">Sorğu yoxdur</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {"model": "catalog.category", "pk": 1, "fields": {"name": "Cafeteria", "slug": "cafe", "order_index": 1}},
+  {"model": "catalog.category", "pk": 2, "fields": {"name": "Desserts", "slug": "des", "order_index": 2}},
+
+  {"model": "catalog.product", "pk": 1,  "fields": {"category": 1, "name": "Espresso",    "slug": "espresso",    "description": "Klassik İtalyan espresso",         "price": "3.50", "emoji": "☕", "is_available": true}},
+  {"model": "catalog.product", "pk": 2,  "fields": {"category": 1, "name": "Latte",        "slug": "latte",        "description": "Yumşaq süd köpüklü qəhvə",        "price": "5.00", "emoji": "🥛", "is_available": true}},
+  {"model": "catalog.product", "pk": 3,  "fields": {"category": 1, "name": "Classic Bagel","slug": "classic-bagel","description": "Krem pendir, tərəvəz",             "price": "6.00", "emoji": "🥯", "is_available": true}},
+  {"model": "catalog.product", "pk": 4,  "fields": {"category": 1, "name": "Salmon Bagel", "slug": "salmon-bagel", "description": "Hisə verilmiş qızılbalıq",           "price": "9.50", "emoji": "🥯", "is_available": true}},
+  {"model": "catalog.product", "pk": 5,  "fields": {"category": 1, "name": "Çay",             "slug": "cay",          "description": "Seçilmiş çay növləri",             "price": "3.00", "emoji": "🪶", "is_available": true}},
+  {"model": "catalog.product", "pk": 6,  "fields": {"category": 1, "name": "Frappe",        "slug": "frappe",       "description": "Soyuq qarışdırılmış qəhvə",       "price": "6.50", "emoji": "🥤", "is_available": true}},
+
+  {"model": "catalog.product", "pk": 7,  "fields": {"category": 2, "name": "Cheesecake",   "slug": "cheesecake",   "description": "Ev hazırlaması, meyvəli",             "price": "7.00", "emoji": "🍰", "is_available": true}},
+  {"model": "catalog.product", "pk": 8,  "fields": {"category": 2, "name": "Cupcake",       "slug": "cupcake",      "description": "Şokolad və vanil",                   "price": "4.50", "emoji": "🧁", "is_available": true}},
+  {"model": "catalog.product", "pk": 9,  "fields": {"category": 2, "name": "Brownie",       "slug": "brownie",      "description": "İsti şokolad brauniesi",               "price": "5.00", "emoji": "\ud83c\udf«", "is_available": true}},
+  {"model": "catalog.product", "pk": 10, "fields": {"category": 2, "name": "Kruasan",       "slug": "kruasan",      "description": "Yağlı, xırtıldayan",                "price": "4.00", "emoji": "🥐", "is_available": true}},
+  {"model": "catalog.product", "pk": 11, "fields": {"category": 2, "name": "Panna Cotta",   "slug": "panna-cotta",  "description": "İtalyan kremi, meyvəli sous",         "price": "6.00", "emoji": "🍮", "is_available": true}},
+  {"model": "catalog.product", "pk": 12, "fields": {"category": 2, "name": "Donut",         "slug": "donut",        "description": "Şüyüdlü, rəngli glazur",              "price": "3.50", "emoji": "🍩", "is_available": true}}
+]

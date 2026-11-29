@@ -1,0 +1,18 @@
+[
+  {"model": "catalog.category", "pk": 1, "fields": {"name": "Cafeteria", "slug": "cafe", "order_index": 1}},
+  {"model": "catalog.category", "pk": 2, "fields": {"name": "Desserts", "slug": "des", "order_index": 2}},
+
+  {"model": "catalog.product", "pk": 1,  "fields": {"category": 1, "name": "Espresso",     "slug": "espresso",     "description": "Klassik Italian espresso",     "price": "3.50", "emoji": "☕", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 2,  "fields": {"category": 1, "name": "Latte",         "slug": "latte",        "description": "Yumsaq sud kopuklu qehve",     "price": "5.00", "emoji": "🥛", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 3,  "fields": {"category": 1, "name": "Classic Bagel", "slug": "classic-bagel","description": "Krem pendir, terevez",         "price": "6.00", "emoji": "🥯", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 4,  "fields": {"category": 1, "name": "Salmon Bagel",  "slug": "salmon-bagel", "description": "Hise verilmis qizilbaliq",     "price": "9.50", "emoji": "🥯", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 5,  "fields": {"category": 1, "name": "Cay",           "slug": "cay",          "description": "Secilmis cay novleri",         "price": "3.00", "emoji": "🫖", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 6,  "fields": {"category": 1, "name": "Frappe",        "slug": "frappe",       "description": "Soyuq qarisdirilmis qehve",   "price": "6.50", "emoji": "🥤", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+
+  {"model": "catalog.product", "pk": 7,  "fields": {"category": 2, "name": "Cheesecake",   "slug": "cheesecake",   "description": "Ev hazirlmasi, meyveli",       "price": "7.00", "emoji": "🍰", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 8,  "fields": {"category": 2, "name": "Cupcake",       "slug": "cupcake",      "description": "Sokolad ve vanil",             "price": "4.50", "emoji": "🧁", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 9,  "fields": {"category": 2, "name": "Brownie",       "slug": "brownie",      "description": "Isti sokolad brauniesi",       "price": "5.00", "emoji": "🍫", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 10, "fields": {"category": 2, "name": "Kruasan",       "slug": "kruasan",      "description": "Yagli, xirtildayan",           "price": "4.00", "emoji": "🥐", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 11, "fields": {"category": 2, "name": "Panna Cotta",   "slug": "panna-cotta",  "description": "Italian kremi, meyveli sous",  "price": "6.00", "emoji": "🍮", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "catalog.product", "pk": 12, "fields": {"category": 2, "name": "Donut",         "slug": "donut",        "description": "Suyudlu, rengli glazur",       "price": "3.50", "emoji": "🍩", "is_available": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
+]
