@@ -1,5 +1,5 @@
 """
-THE BAGEL BAR — Base Django Settings
+THE BAGEL BAR - Base Django Settings
 Shared between development and production.
 """
 import os
@@ -9,8 +9,8 @@ from decouple import config
 # Build paths
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# SECURITY — override in dev/prod settings
-SECRET_KEY = config('SECRET_KEY')
+# SECURITY - override in dev/prod settings
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this')
 DEBUG = False
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
 
@@ -52,7 +52,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    # Custom: captures every request for visitor monitoring
     'apps.monitoring.middleware.VisitorMonitoringMiddleware',
 ]
 
@@ -77,25 +76,25 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Database — PostgreSQL
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME', default='bagel_bar_db'),
-        'USER': config('DB_USER', default='bagel_bar_user'),
-        'PASSWORD': config('DB_PASSWORD', default=''),
-        'HOST': config('DB_HOST', default='localhost'),
-        'PORT': config('DB_PORT', default='5432'),
-    }
-}
-
-# Production-da DATABASE_URL varsa onu istifade et
-import dj_database_url as _dj_db_url
+# Database - DATABASE_URL varsa onu istifade et (Railway/production)
+# Yoxdursa kohne PG deyishenlerinden istifade et (local dev)
+import dj_database_url as _dj
 _db_url = config('DATABASE_URL', default='')
 if _db_url:
-    DATABASES['default'] = _dj_db_url.parse(_db_url, conn_max_age=600)
-
-}
+    DATABASES = {
+        'default': _dj.parse(_db_url, conn_max_age=600)
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME', default='bagel_bar_db'),
+            'USER': config('DB_USER', default='bagel_bar_user'),
+            'PASSWORD': config('DB_PASSWORD', default=''),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+        }
+    }
 
 # Custom User model
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -116,17 +115,17 @@ USE_TZ = True
 
 # Static files
 STATIC_URL = '/static/'
-# GeoIP
-GEOIP_PATH = BASE_DIR / 'geoip'
-
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
-# Media files (product images if needed in future)
+# Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# GeoIP
+GEOIP_PATH = config('GEOIP_PATH', default=str(BASE_DIR / 'geoip'))
 
 # Django REST Framework
 REST_FRAMEWORK = {
@@ -144,7 +143,7 @@ REST_FRAMEWORK = {
     ],
 }
 
-# CORS — allow frontend on same domain + local dev
+# CORS
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
     default='http://localhost:8000,http://127.0.0.1:8000'
@@ -154,12 +153,11 @@ CORS_ALLOW_CREDENTIALS = True
 # Business config
 ADMIN_WHATSAPP = config('ADMIN_WA', default='')
 
-# GeoIP2 for network intelligence
+# GeoIP2
 GEOIP2_DB_PATH = config('GEOIP2_DB_PATH', default='')
 
-# External API keys — stored in env, never in code
+# External API keys
 ABUSEIPDB_API_KEY = config('ABUSEIPDB_API_KEY', default='')
 
-# Cloudflare trusted header for real IP
-# Use CF-Connecting-IP, NOT X-Forwarded-For (can be spoofed)
+# Cloudflare
 CLOUDFLARE_TRUSTED = True
