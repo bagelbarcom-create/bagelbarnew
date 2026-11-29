@@ -83,13 +83,18 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': config('DB_NAME', default='bagel_bar_db'),
         'USER': config('DB_USER', default='bagel_bar_user'),
-        'PASSWORD': config('DB_PASSWORD'),
+        'PASSWORD': config('DB_PASSWORD', default=''),
         'HOST': config('DB_HOST', default='localhost'),
         'PORT': config('DB_PORT', default='5432'),
-        'OPTIONS': {
-            'connect_timeout': 10,
-        },
     }
+}
+
+# Production-da DATABASE_URL varsa onu istifade et
+import dj_database_url as _dj_db_url
+_db_url = config('DATABASE_URL', default='')
+if _db_url:
+    DATABASES['default'] = _dj_db_url.parse(_db_url, conn_max_age=600)
+
 }
 
 # Custom User model
