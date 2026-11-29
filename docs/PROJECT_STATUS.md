@@ -4,55 +4,43 @@ Updated: 2026-11-29
 
 ## Current layout
 
-- The Django REST backend is in `backend/`; PostgreSQL is configured through `DATABASE_URL` in production.
-- The customer-facing site was previously deployed separately to Cloudflare Workers. Its HTML source is not present in this checkout, so frontend design and integration were left untouched.
+- Django REST backend is in `backend/`; production PostgreSQL is configured through `DATABASE_URL`.
+- The current Cloudflare frontend source supplied by the user is preserved in `frontend/cloudflare/index.html` and `frontend/cloudflare/_headers`.
+- The current frontend has no backend API calls. The prepared Cloudflare package adds a small beacon for visits and selected cart/checkout actions without changing the design.
 - Admin and visitor monitoring are served by Django at `/admin/` and `/soc/`.
-- Existing business apps are `accounts`, `catalog`, `orders`, `delivery`, `monitoring`, `network_intel`, `threat_intel`, and `soc`.
+- Existing business apps: `accounts`, `catalog`, `orders`, `delivery`, `monitoring`, `network_intel`, `threat_intel`, and `soc`.
 
-## Visitor monitoring
+## Visitor monitoring behavior
 
-- One visitor row represents one IP. Migration `0002_one_visitor_per_ip` adds missing monitoring columns, corrects the country code length, merges duplicate IP rows while reattaching request history, repairs request counts where events exist, then enforces IP uniqueness.
-- The SOC landing page presents IP addresses as folder cards. Opening a card shows network details, first/last seen, reputation status, top endpoints, and the complete paginated request history.
-- Request events save path without query string, method, response status/time, Cloudflare ray ID, user agent, basic browser/version, and basic OS. The middleware does not save cookies, credentials, request bodies, or query strings.
-- City/country requires a MaxMind City database. ASN/ISP requires a MaxMind ASN database. These files are optional and must be mounted or provided by a deployment volume; they are not committed.
-- AbuseIPDB enrichment remains optional and requires `ABUSEIPDB_API_KEY`.
-- Source IP uses `CF-Connecting-IP` when valid, otherwise the socket peer. Production traffic should reach the app through the intended Cloudflare proxy if that header is used for source attribution.
+- One visitor row represents one public IP. Migration `0002_one_visitor_per_ip` adds missing monitoring columns, corrects the country code length, merges duplicate IP rows while reattaching request history, repairs request counts from events, then enforces IP uniqueness.
+- The SOC landing page presents IP addresses as folder cards. Opening a card shows first/last seen, GeoIP/ASN/ISP when configured, reputation status, top endpoints, and all paginated request history.
+- Each browser visit from the Cloudflare site sends a `page-view` beacon to the Django backend. Menu category changes, cart updates, checkout step attempts, and the WhatsApp order button are also logged as event paths.
+- Every Django request is recorded with path (without query string), method, response status/time, Cloudflare ray ID, user agent, basic browser/version, and basic OS. No cookies, credentials, request body, customer name/phone/address, or query strings are sent by the beacon.
+- Devices behind the same NAT/public IP appear in the same IP folder. Basic browser and OS details help distinguish their request events; this does not identify a device uniquely and does not use device fingerprinting.
+- City/country requires a MaxMind City database. ASN/ISP requires a MaxMind ASN database. These files are optional and must be mounted by deployment; they are not committed.
+- AbuseIPDB enrichment is optional and requires `ABUSEIPDB_API_KEY`.
 
 ## Deployment behavior
 
-Railway's start command now runs, in order:
+Railway's start command runs, in order: migrations, idempotent admin bootstrap, static collection for Django admin CSS, then Gunicorn. `/healthz` checks the database connection. Backend root returns API status because the customer frontend is separate.
 
-1. Database migrations.
-2. Idempotent admin bootstrap.
-3. Static collection for Django admin CSS.
-4. Gunicorn.
-
-`/healthz` checks that the database connection is available. The backend root now returns a small API status response because the frontend template was not present in this backend checkout.
-
-Set these Railway variables before deploying:
+Required Railway variables:
 
 - `DATABASE_URL`: Railway PostgreSQL connection string.
-- `SECRET_KEY`: a production Django secret.
-- `ALLOWED_HOSTS`: Railway backend host and any other backend domains, comma-separated.
+- `SECRET_KEY`: production Django secret.
+- `ALLOWED_HOSTS`: backend public host(s), comma-separated.
 - `CORS_ALLOWED_ORIGINS`: exact Cloudflare frontend origin(s), comma-separated.
-- `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`: set together when the deployment should create the admin. Django admin login uses the email address because `CustomUser.USERNAME_FIELD = "email"`.
-- Optional: `GEOIP2_DB_PATH` or `GEOIP_PATH`, `GEOIP_ASN_DB_PATH`, `ABUSEIPDB_API_KEY`.
+- `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`: set together if a missing admin should be created. Login uses email as the username.
+- Optional: `GEOIP2_DB_PATH` or `GEOIP_PATH`, `GEOIP_ASN_DB_PATH`, and `ABUSEIPDB_API_KEY`.
 
-The bootstrap command creates the configured admin only if it is missing. It does not print or reset the password on each deployment.
+The admin bootstrap creates the configured account only if missing. It does not print or reset the password on each deployment.
 
-## Current verified state
+## Verification and remaining handoff
 
-- Django system check passed with development settings.
-- Model and migration state matched after adding monitoring migration 0002.
-- SOC templates loaded successfully and the IP detail URL resolves for IPv6.
-- Railway JSON parsed successfully; Python syntax compilation and Git whitespace checks passed.
-- The local virtual environment lacked the already-pinned `dj-database-url==2.1.0`; it was installed locally to complete the Django checks.
-- No production migration or deployment has been run from this work session.
-
-## Remaining handoff items
-
-- Confirm Railway variables and inspect the latest deployment logs after pushing the prepared changes.
-- Confirm the new monitoring migration applied successfully on Railway's PostgreSQL.
-- Confirm the current Cloudflare frontend origin and add it to CORS variables if needed.
-- Provide the MaxMind files or configure their mounted paths if GeoIP/ASN/ISP details are required.
-- The customer-facing frontend source is absent from this checkout and remains a separate Cloudflare deployment.
+- Django system checks passed in development and simulated production settings.
+- Model/migration state matches; SOC templates and IPv6 detail URLs load.
+- Python syntax and the Railway JSON are valid. Static collection dry-run passed.
+- The updated Cloudflare package is prepared at `outputs/bagel-bar-monitoring-v7.zip`; it has not been published.
+- Backend fixes are committed locally. No production migration/deployment has run.
+- The GitHub push was rejected by the automatic approval reviewer because it would send local commits to the remote and trigger a production migration. Explicit approval is needed to push/deploy.
+- After deployment, check Railway logs and visit the Cloudflare page from a phone; the visit should appear under the public IP in `/soc/`.

@@ -3,14 +3,40 @@ import ipaddress
 
 from django.core.paginator import Paginator
 from django.db.models import Count, Max
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.http import require_GET
 from rest_framework import generics
 
 from apps.soc.permissions import IsSOCAdmin
 from .models import RequestEvent, Visitor
 from .serializers import RequestEventSerializer, VisitorSerializer
+
+
+SITE_ACTIVITY_ACTIONS = {
+    "page-view",
+    "menu-category-cafe",
+    "menu-category-dessert",
+    "cart-change",
+    "checkout-step-1",
+    "checkout-step-2",
+    "checkout-step-3",
+    "checkout-step-4",
+    "checkout-step-5",
+    "whatsapp-order",
+}
+
+
+@require_GET
+def activity_beacon(request, action):
+    """A limited beacon for approved storefront activity labels."""
+    if action not in SITE_ACTIVITY_ACTIONS:
+        return HttpResponse(status=404)
+    response = HttpResponse(status=204)
+    response["Cache-Control"] = "no-store, max-age=0"
+    response["Pragma"] = "no-cache"
+    return response
 
 
 class VisitorListView(generics.ListAPIView):
