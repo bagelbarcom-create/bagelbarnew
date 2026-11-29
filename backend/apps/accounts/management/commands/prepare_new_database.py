@@ -1,12 +1,11 @@
-"""Idempotent preparation of a fresh PostgreSQL database.
+"""Idempotent preparation of a fresh Supabase PostgreSQL database.
 
-Run this from a release/CI step with the *direct* (unpooled) database URL:
+The release settings module automatically switches to the direct, non-pooling
+Supabase URL (POSTGRES_URL_NON_POOLING) for schema work:
 
-    DATABASE_URL="$DATABASE_URL_UNPOOLED" \
-        python manage.py prepare_new_database \
-        --settings=config.settings.production
+    python manage.py prepare_new_database --settings=config.settings.release
 
-Nothing here runs automatically on application startup.
+Nothing here runs automatically on application startup or during the build.
 """
 import os
 

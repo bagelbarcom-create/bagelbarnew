@@ -2,7 +2,7 @@ from decouple import config
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *
-import dj_database_url
+from .db import database_config_from_url
 
 
 DEBUG = False
@@ -11,15 +11,22 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-database_url = config("DATABASE_URL", default="").strip()
+# POSTGRES_URL is injected by the Vercel Supabase integration and points at the
+# shared transaction pooler. DATABASE_URL remains a generic fallback.
+database_url = (
+    config("POSTGRES_URL", default="").strip()
+    or config("DATABASE_URL", default="").strip()
+)
 if not database_url:
-    raise ImproperlyConfigured("DATABASE_URL must be configured for production.")
-database_config = dj_database_url.parse(database_url, conn_max_age=600)
-if not database_config.get("ENGINE"):
     raise ImproperlyConfigured(
-        "DATABASE_URL did not produce a valid database ENGINE."
+        "Set POSTGRES_URL (Supabase pooled) or DATABASE_URL for production."
     )
-database_config.setdefault("OPTIONS", {})["sslmode"] = "require"
+database_config = database_config_from_url(
+    database_url,
+    conn_max_age=config("DB_CONN_MAX_AGE", default=0, cast=int),
+)
+if not database_config.get("ENGINE"):
+    raise ImproperlyConfigured("Database URL did not produce a valid ENGINE.")
 DATABASES = {"default": database_config}
 
 if not SECRET_KEY or SECRET_KEY == "django-insecure-change-this":
@@ -40,6 +47,19 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+# Same-origin admin/SOC forms normally pass without this, but Vercel preview
+# domains and a separate frontend origin need explicit trusted origins.
+if not CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+# Enable HSTS only after the production HTTPS domain is confirmed stable.
+SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=0, cast=int)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = bool(SECURE_HSTS_SECONDS)
+SECURE_HSTS_PRELOAD = bool(SECURE_HSTS_SECONDS)
 
 GEOIP_PATH = config("GEOIP_PATH", default=str(BASE_DIR / "geoip"))
 GEOIP2_DB_PATH = config("GEOIP2_DB_PATH", default="")

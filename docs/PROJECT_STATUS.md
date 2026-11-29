@@ -4,7 +4,7 @@ Updated: 2026-11-29
 
 ## Vercel preparation
 
-See `docs/VERCEL_MIGRATION.md` for the official Vercel Django guidance that was checked, the configurable frontend beacon, proxy-IP header hardening, and the fresh-database release command. Railway configuration remains in place until cutover; no Vercel deployment or paid database has been created.
+See `docs/VERCEL_MIGRATION.md` for the Vercel Django + Supabase PostgreSQL setup: pooled `POSTGRES_URL` for the app, direct `POSTGRES_URL_NON_POOLING` for the release command, same-origin storefront/beacon, proxy-IP header hardening, privacy notice and the fresh-database release command. Railway configuration remains in place until cutover; no Vercel deployment or Supabase project has been created.
 
 ## Current layout
 

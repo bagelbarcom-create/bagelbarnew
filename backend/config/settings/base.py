@@ -76,13 +76,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Database - DATABASE_URL varsa onu istifade et (Railway/production)
-# Yoxdursa kohne PG deyishenlerinden istifade et (local dev)
-import dj_database_url as _dj
-_db_url = config('DATABASE_URL', default='')
+# Database. Vercel + Supabase inject POSTGRES_URL (pooled). DATABASE_URL is
+# accepted as a generic fallback for local checks and other hosts.
+from .db import database_config_from_url
+
+_db_url = (
+    config('DATABASE_URL', default='').strip()
+    or config('POSTGRES_URL', default='').strip()
+)
 if _db_url:
     DATABASES = {
-        'default': _dj.parse(_db_url, conn_max_age=600)
+        'default': database_config_from_url(_db_url)
     }
 else:
     DATABASES = {
@@ -112,6 +116,10 @@ LANGUAGE_CODE = 'az'
 TIME_ZONE = 'Asia/Baku'
 USE_I18N = True
 USE_TZ = True
+
+# The untouched static storefront is served by Django so the public site,
+# API, /soc/ and /admin/ all share one Vercel domain.
+STOREFRONT_HTML = BASE_DIR.parent / 'frontend' / 'cloudflare' / 'index.html'
 
 # Static files
 STATIC_URL = '/static/'
@@ -149,6 +157,12 @@ CORS_ALLOWED_ORIGINS = config(
     default='http://localhost:8000,http://127.0.0.1:8000'
 ).split(',')
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in config('CSRF_TRUSTED_ORIGINS', default='').split(',')
+    if origin.strip()
+]
 
 # Business config
 ADMIN_WHATSAPP = config('ADMIN_WA', default='')
