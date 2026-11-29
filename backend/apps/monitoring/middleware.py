@@ -36,17 +36,47 @@ _asn_reader = _reader_for(
 )
 
 
+def _first_ip(value):
+    """Return the first valid IP from a possibly comma-separated header."""
+    for part in str(value or "").split(","):
+        candidate = part.strip()
+        if not candidate:
+            continue
+        try:
+            return ipaddress.ip_address(candidate)
+        except ValueError:
+            continue
+    return None
+
+
 def get_real_ip(request):
-    for candidate in (
-        request.META.get("HTTP_CF_CONNECTING_IP", "").strip(),
-        request.META.get("REMOTE_ADDR", "").strip(),
-    ):
-        if candidate:
-            try:
-                return ipaddress.ip_address(candidate)
-            except ValueError:
-                pass
-    return ipaddress.ip_address("127.0.0.1")
+    """Resolve the visitor IP without trusting arbitrary client headers.
+
+    Vercel overwrites X-Forwarded-For and sets X-Vercel-ID on every request it
+    handles, so its IP headers are only used when explicitly enabled and the
+    Vercel marker is present. CF-Connecting-IP is client-controlled unless the
+    origin only accepts Cloudflare traffic, so it needs its own opt-in plus a
+    CF-Ray header. REMOTE_ADDR is always the final fallback.
+    """
+    meta = request.META
+
+    if getattr(settings, "TRUST_CLOUDFLARE", False) and meta.get("HTTP_CF_RAY"):
+        ip = _first_ip(meta.get("HTTP_CF_CONNECTING_IP", ""))
+        if ip:
+            return ip
+
+    if getattr(settings, "TRUST_VERCEL_PROXY", False) and meta.get("HTTP_X_VERCEL_ID"):
+        for header in (
+            "HTTP_X_VERCEL_FORWARDED_FOR",
+            "HTTP_X_FORWARDED_FOR",
+            "HTTP_X_REAL_IP",
+        ):
+            ip = _first_ip(meta.get(header, ""))
+            if ip:
+                return ip
+
+    ip = _first_ip(meta.get("REMOTE_ADDR", ""))
+    return ip or ipaddress.ip_address("127.0.0.1")
 
 
 def parse_user_agent(user_agent):

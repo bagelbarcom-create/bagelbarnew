@@ -159,5 +159,11 @@ GEOIP2_DB_PATH = config('GEOIP2_DB_PATH', default='')
 # External API keys
 ABUSEIPDB_API_KEY = config('ABUSEIPDB_API_KEY', default='')
 
-# Cloudflare
-CLOUDFLARE_TRUSTED = True
+# Proxy / client-IP header trust.
+# Never trust client-supplied forwarding headers unless the deployment is
+# explicitly configured to sit behind that proxy. See docs/VERCEL_MIGRATION.md.
+TRUST_VERCEL_PROXY = config('TRUST_VERCEL_PROXY', default=False, cast=bool)
+TRUST_CLOUDFLARE = config('TRUST_CLOUDFLARE', default=False, cast=bool)
+
+# Legacy alias kept for compatibility with earlier configuration.
+CLOUDFLARE_TRUSTED = TRUST_CLOUDFLARE

@@ -2,6 +2,10 @@
 
 Updated: 2026-11-29
 
+## Vercel preparation
+
+See `docs/VERCEL_MIGRATION.md` for the official Vercel Django guidance that was checked, the configurable frontend beacon, proxy-IP header hardening, and the fresh-database release command. Railway configuration remains in place until cutover; no Vercel deployment or paid database has been created.
+
 ## Current layout
 
 - Django REST backend is in `backend/`; production PostgreSQL is configured through `DATABASE_URL`.

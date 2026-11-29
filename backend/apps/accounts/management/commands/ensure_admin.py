@@ -46,5 +46,10 @@ class Command(BaseCommand):
             ))
             return
 
-        User.objects.create_superuser(email=email, username=username, password=password)
+        User.objects.create_superuser(
+            email=email,
+            username=username,
+            password=password,
+            is_soc_admin=True,
+        )
         self.stdout.write(self.style.SUCCESS("Administrator account created."))

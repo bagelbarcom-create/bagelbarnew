@@ -1,6 +1,9 @@
 # Environment — NEVER commit secrets
 .env
+.env.*
 *.env
+!.env.example
+.vercel/
 
 # Python
 __pycache__/
@@ -19,6 +22,7 @@ env/
 *.log
 local_settings.py
 db.sqlite3
+*.dump
 staticfiles/
 media/
 

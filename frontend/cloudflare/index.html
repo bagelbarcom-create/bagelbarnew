@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Leave empty for same-origin (Vercel). Set to the Django backend origin when serving from a different domain. -->
+<meta name="bagelbar-api-base" content="">
 <title>The Bagel BAR</title>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -688,7 +690,13 @@ buildGrids();
 </script>
 <script>
 (function () {
-  const endpoint = "https://web-production-65593448.up.railway.app/api/v1/monitoring/activity/";
+  const metaTag = document.querySelector('meta[name="bagelbar-api-base"]');
+  const metaBase = metaTag ? metaTag.content : "";
+  const sameOrigin = window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "";
+  const base = (window.BAGELBAR_API_BASE || metaBase || sameOrigin).replace(/\/+$/, "");
+  const endpoint = base + "/api/v1/monitoring/activity/";
   function record(action) {
     const image = new Image();
     image.referrerPolicy = "no-referrer";
