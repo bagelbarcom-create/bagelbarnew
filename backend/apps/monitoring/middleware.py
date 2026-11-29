@@ -11,7 +11,7 @@ from django.utils import timezone
 from .models import RequestEvent, Visitor
 
 logger = logging.getLogger(__name__)
-SKIP_PATHS = ("/static/", "/media/", "/favicon.ico", "/healthz")
+SKIP_PATHS = ("/static/", "/media/", "/favicon.ico", "/healthz", "/admin/", "/soc/")
 
 
 def _reader_for(configured_path, default_filename):

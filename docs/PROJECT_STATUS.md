@@ -13,7 +13,7 @@ Updated: 2026-11-29
 ## Visitor monitoring behavior
 
 - One visitor row represents one public IP. Migration `0002_one_visitor_per_ip` adds missing monitoring columns, corrects the country code length, merges duplicate IP rows while reattaching request history, repairs request counts from events, then enforces IP uniqueness.
-- The SOC landing page presents IP addresses as folder cards. Opening a card shows first/last seen, GeoIP/ASN/ISP when configured, reputation status, top endpoints, and all paginated request history.
+- The SOC landing page presents IP addresses as folder cards. Opening a card shows first/last seen, GeoIP/ASN/ISP when configured, reputation status, top endpoints, and all paginated request history. Dashboard and detail pages refresh every 15 seconds; admin/SOC page views are excluded from visitor capture.
 - Each browser visit from the Cloudflare site sends a `page-view` beacon to the Django backend. Menu category changes, cart updates, checkout step attempts, and the WhatsApp order button are also logged as event paths.
 - Every Django request is recorded with path (without query string), method, response status/time, Cloudflare ray ID, user agent, basic browser/version, and basic OS. No cookies, credentials, request body, customer name/phone/address, or query strings are sent by the beacon.
 - Devices behind the same NAT/public IP appear in the same IP folder. Basic browser and OS details help distinguish their request events; this does not identify a device uniquely and does not use device fingerprinting.
