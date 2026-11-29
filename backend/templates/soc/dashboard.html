@@ -3,108 +3,70 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOC Dashboard — Bagel Bar</title>
+<title>Visitorlər — Bagel Bar</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', monospace; }
-.header { background: #161b22; border-bottom: 1px solid #30363d; padding: 16px 32px; display: flex; align-items: center; gap: 12px; }
-.header h1 { font-size: 18px; color: #58a6ff; }
-.badge { background: #21262d; border: 1px solid #30363d; border-radius: 4px; padding: 2px 8px; font-size: 12px; color: #8b949e; }
-.container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
-.stat-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
-.stat-card .label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
-.stat-card .value { font-size: 32px; font-weight: 700; margin-top: 8px; }
-.stat-card.threat .value { color: #f85149; }
-.stat-card.total .value { color: #58a6ff; }
-.stat-card.events .value { color: #3fb950; }
-.table-wrap { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
-.table-wrap h2 { padding: 16px 20px; font-size: 14px; color: #8b949e; border-bottom: 1px solid #30363d; }
-table { width: 100%; border-collapse: collapse; }
-th { background: #0d1117; padding: 10px 16px; text-align: left; font-size: 11px; color: #8b949e; text-transform: uppercase; border-bottom: 1px solid #30363d; }
-td { padding: 10px 16px; font-size: 13px; border-bottom: 1px solid #21262d; }
-tr:hover td { background: #21262d; }
-tr:last-child td { border-bottom: none; }
-a { color: #58a6ff; text-decoration: none; }
-a:hover { text-decoration: underline; }
-.threat-badge { background: #3d1a1a; color: #f85149; border: 1px solid #f85149; border-radius: 4px; padding: 2px 6px; font-size: 11px; }
-.safe-badge { background: #0f2a1a; color: #3fb950; border: 1px solid #3fb950; border-radius: 4px; padding: 2px 6px; font-size: 11px; }
-.score-high { color: #f85149; font-weight: bold; }
-.score-mid { color: #e3b341; }
-.score-low { color: #3fb950; }
+:root { color-scheme:dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --muted:#8b949e; --text:#c9d1d9; --blue:#58a6ff; --green:#3fb950; --red:#f85149; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px "Segoe UI",sans-serif; }
+.header { background:var(--panel); border-bottom:1px solid var(--line); padding:16px 28px; display:flex; align-items:center; gap:12px; }
+.header h1 { margin:0; color:var(--blue); font-size:19px; }
+.header .account { margin-left:auto; color:var(--muted); font-size:13px; }
+.container { max-width:1280px; margin:auto; padding:26px 28px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:28px; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px; }
+.stat .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.stat .value { margin-top:8px; font-size:28px; font-weight:700; }
+.stat.total .value { color:var(--blue); } .stat.threat .value { color:var(--red); } .stat.events .value { color:var(--green); }
+.section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 14px; }
+.section-heading h2 { margin:0; font-size:16px; }
+.section-heading span { color:var(--muted); font-size:13px; }
+.folders { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+.folder { min-height:104px; position:relative; display:flex; align-items:center; padding:30px 15px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--blue); text-decoration:none; overflow-wrap:anywhere; }
+.folder:before { content:""; position:absolute; top:10px; left:13px; width:38px; height:13px; background:#263449; border:1px solid var(--line); border-bottom:0; border-radius:5px 5px 0 0; }
+.folder:after { content:""; position:absolute; inset:21px 0 0; border-top:1px solid #253041; pointer-events:none; }
+.folder:hover { border-color:var(--blue); background:#1b2531; text-decoration:none; }
+.folder span { position:relative; z-index:1; font:600 15px Consolas,"Courier New",monospace; }
+.empty { background:var(--panel); border:1px dashed var(--line); color:var(--muted); padding:38px; text-align:center; border-radius:10px; }
+.pagination { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:22px; color:var(--muted); }
+.pagination a { color:var(--blue); text-decoration:none; padding:8px 12px; border:1px solid var(--line); border-radius:6px; }
+.pagination a:hover { border-color:var(--blue); }
+@media(max-width:640px) { .header { padding:14px 16px; } .container { padding:20px 16px; } .stats { grid-template-columns:1fr; } .folders { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .folder { min-height:84px; padding:27px 10px 10px; } .header .account { max-width:45%; overflow-wrap:anywhere; text-align:right; } }
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>🥯 Bagel Bar SOC</h1>
-  <span class="badge">Security Operations Center</span>
-  <span class="badge" style="margin-left:auto">{{ request.user.email }}</span>
-</div>
-<div class="container">
-  <div class="stats">
-    <div class="stat-card total">
-      <div class="label">Ümumi Visitor</div>
-      <div class="value">{{ total }}</div>
-    </div>
-    <div class="stat-card threat">
-      <div class="label">Təhdid IP</div>
-      <div class="value">{{ threats }}</div>
-    </div>
-    <div class="stat-card events">
-      <div class="label">Sorğular</div>
-      <div class="value">{{ events_today }}</div>
-    </div>
+<header class="header">
+  <h1>🥯 Bagel Bar</h1>
+  <span>Visitor paneli</span>
+  <span class="account">{{ request.user.email }}</span>
+</header>
+<main class="container">
+  <section class="stats" aria-label="Ümumi göstəricilər">
+    <div class="stat total"><div class="label">Unikal IP</div><div class="value">{{ total }}</div></div>
+    <div class="stat threat"><div class="label">Təhdid kimi işarələnən</div><div class="value">{{ threats }}</div></div>
+    <div class="stat events"><div class="label">Bu günkü sorğular</div><div class="value">{{ events_today }}</div></div>
+  </section>
+  <div class="section-heading">
+    <h2>IP qovluqları</h2>
+    <span>{{ visitors.paginator.count }} IP ünvanı</span>
   </div>
-
-  <div class="table-wrap">
-    <h2>Son Visitorlar</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>IP Ünvanı</th>
-          <th>Ölkə</th>
-          <th>Şəhər</th>
-          <th>ISP</th>
-          <th>Sorğular</th>
-          <th>Abuse Score</th>
-          <th>Status</th>
-          <th>Son Görüş</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for v in visitors %}
-        <tr>
-          <td><a href="/soc/visitors/{{ v.pk }}/">{{ v.ip_address }}</a></td>
-          <td>{{ v.country_name|default:"—" }}</td>
-          <td>{{ v.city|default:"—" }}</td>
-          <td>{{ v.isp|default:"—"|truncatechars:30 }}</td>
-          <td>{{ v.request_count }}</td>
-          <td>
-            {% if v.abuse_score == -1 %}
-              <span style="color:#8b949e">—</span>
-            {% elif v.abuse_score >= 50 %}
-              <span class="score-high">{{ v.abuse_score }}</span>
-            {% elif v.abuse_score >= 25 %}
-              <span class="score-mid">{{ v.abuse_score }}</span>
-            {% else %}
-              <span class="score-low">{{ v.abuse_score }}</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if v.is_threat %}
-              <span class="threat-badge">TƏHDID</span>
-            {% else %}
-              <span class="safe-badge">TƏMİZ</span>
-            {% endif %}
-          </td>
-          <td style="color:#8b949e;font-size:12px">{{ v.last_seen|date:"d.m.Y H:i" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="8" style="text-align:center;color:#8b949e;padding:32px">Hələ visitor yoxdur</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+  {% if visitors %}
+  <nav class="folders" aria-label="IP ünvanları">
+    {% for visitor in visitors %}
+      <a class="folder" href="{% url 'soc-visitor-detail' ip_address=visitor.ip_address %}" aria-label="{{ visitor.ip_address }} IP tarixçəsini aç">
+        <span>{{ visitor.ip_address }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+  {% else %}
+    <div class="empty">Hələ visitor qeydə alınmayıb.</div>
+  {% endif %}
+  {% if visitors.has_other_pages %}
+  <nav class="pagination" aria-label="Səhifələmə">
+    {% if visitors.has_previous %}<a href="?page={{ visitors.previous_page_number }}">← Əvvəlki</a>{% endif %}
+    <span>{{ visitors.number }} / {{ visitors.paginator.num_pages }}</span>
+    {% if visitors.has_next %}<a href="?page={{ visitors.next_page_number }}">Növbəti →</a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
 </body>
 </html>
