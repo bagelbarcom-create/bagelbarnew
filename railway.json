@@ -4,7 +4,7 @@
     "builder": "NIXPACKS"
   },
   "deploy": {
-    "startCommand": "cd backend && python manage.py migrate --settings=config.settings.production && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT",
+    "startCommand": "cd backend && python manage.py migrate --settings=config.settings.production && python manage.py createsuperuser --noinput --settings=config.settings.production || true && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT",
     "healthcheckPath": "/healthz",
     "healthcheckTimeout": 100,
     "restartPolicyType": "ON_FAILURE",
