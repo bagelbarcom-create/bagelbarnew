@@ -6,6 +6,9 @@ from .db import database_config_from_url
 
 
 DEBUG = False
+# Vercel provides the client IP in trusted request headers. The middleware
+# still requires Vercel's own request marker before using those headers.
+TRUST_VERCEL_PROXY = config("TRUST_VERCEL_PROXY", default=True, cast=bool)
 ALLOWED_HOSTS = [
     host.strip() for host in config("ALLOWED_HOSTS", default="").split(",")
     if host.strip()
