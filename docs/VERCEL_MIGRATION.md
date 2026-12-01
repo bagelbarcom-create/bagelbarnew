@@ -9,7 +9,7 @@ Prepared 2026-11-29. The existing design and static frontend are preserved. No d
 - [Supabase — Disabling prepared statements](https://supabase.com/kb/troubleshooting/disabling-prepared-statements-qL8lEL): the shared pooler in transaction mode does not support prepared statements.
 - [Vercel Supabase marketplace](https://vercel.com/marketplace/supabase): the integration injects `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PASSWORD`, `POSTGRES_DATABASE`, `SUPABASE_URL` and key variables.
 
-**Result:** no `api/index.py` and no `vercel.json` were added. Vercel auto-detects `backend/manage.py` and `backend/config/wsgi.py`. The static storefront is served by a Django view at `/`, so the site, API, `/soc/` and `/admin/` share one public domain and the beacon can stay same-origin. If auto-detection ever fails, the documented fallback is `tool.vercel.entrypoint` in `pyproject.toml`; it was not added preemptively.
+**Result:** no `api/index.py` or custom routing file is needed. Vercel auto-detects `backend/manage.py` and its Django entrypoint. `pyproject.toml` configures the official Vercel Django build hook to run `scripts/vercel_build.py`; that script prepares the database only for Production builds, using the Supabase integration's `POSTGRES_URL_NON_POOLING`. Preview builds never migrate or seed the production database. The static storefront is served by a Django view at `/`, so the site, API, `/soc/` and `/admin/` share one public domain and the beacon stays same-origin.
 
 ## Connection choices (important)
 
@@ -37,15 +37,9 @@ No passwords, keys or connection strings are stored in the repository.
 - `.env.example`: Supabase variable names, `DJANGO_SETTINGS_MODULE`, `DB_CONN_MAX_AGE`, `CSRF_TRUSTED_ORIGINS`.
 - `.gitignore`: `.env*`, `.venv/`, `.vercel/`, `*.mmdb` and `*.dump` are excluded.
 
-## Release step (run once, after the Supabase project exists)
+## Production database preparation
 
-Not in the build, not at startup:
-
-```bash
-python manage.py prepare_new_database --settings=config.settings.release
-```
-
-`release` settings use `POSTGRES_URL_NON_POOLING` automatically. Re-running is safe: the fixture is skipped once data exists, and the admin bootstrap only fills missing flags. Expected result: all migrations applied, 2 categories / 12 products, one superuser with SOC access.
+Vercel runs `python scripts/vercel_build.py` after installing dependencies and before activating each Production deployment. The script calls `prepare_new_database` with `config.settings.release`, which requires the Supabase integration's `POSTGRES_URL_NON_POOLING` (session pooler on IPv4) and then applies migrations, seeds the catalog only if empty, and ensures the configured administrator exists. Preview builds skip this step. Re-running is safe: migrations are idempotent, existing catalog data is preserved, and the admin bootstrap only fills missing permission flags.
 
 ## Verification performed locally
 
@@ -91,7 +85,7 @@ Set manually:
    - If a paid Vercel or Supabase plan is required, **stop and ask me before confirming**.
 5. Click **Deploy**. Wait for the build to finish.
 6. Open **Settings → Functions** only if you need to raise the function timeout; no change is required for normal traffic.
-7. Release step: open the deployment's terminal (or use Vercel CLI locally with `vercel env pull`) and run `python manage.py prepare_new_database --settings=config.settings.release` once. This is the only command that writes schema/seed/admin.
+7. The production build automatically applies database migrations and prepares the initial catalog/admin before the deployment goes live. Confirm the build log shows `Database preparation complete.`
 8. Add your real domain under **Settings → Domains** and update the three host/CORS/CSRF variables with that exact domain, then redeploy.
 
 ### C. Verification after deployment
