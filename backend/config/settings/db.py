@@ -5,11 +5,31 @@ application and a direct URL (``POSTGRES_URL_NON_POOLING``) for schema work.
 Both are built here so production, release and checks behave identically.
 """
 import dj_database_url
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+
+def _without_pgbouncer_flag(url):
+    """Drop Supabase's client hint before passing query options to psycopg2.
+
+    Supabase connection URLs may append ``pgbouncer=true``. That flag is not a
+    libpq/psycopg2 connection option, so dj-database-url otherwise forwards it
+    to the driver and every request fails with an invalid connection option.
+    The pooler is selected by the URL host and port; the flag is unnecessary.
+    """
+    parts = urlsplit(url)
+    query = urlencode(
+        (key, value)
+        for key, value in parse_qsl(parts.query, keep_blank_values=True)
+        if key.lower() != "pgbouncer"
+    )
+    return urlunsplit(parts._replace(query=query))
 
 
 def database_config_from_url(url, *, conn_max_age=0, sslmode="require"):
     """Build one Django DATABASES entry from a DATABASE_URL-style string."""
-    config = dj_database_url.parse(url, conn_max_age=conn_max_age)
+    config = dj_database_url.parse(
+        _without_pgbouncer_flag(url), conn_max_age=conn_max_age
+    )
     engine = str(config.get("ENGINE", ""))
 
     if engine.endswith("postgresql"):
