@@ -158,7 +158,8 @@ class VisitorMonitoringMiddleware:
         elapsed_ms = int((time.monotonic() - started) * 1000)
         try:
             visitor, created = Visitor.objects.get_or_create(
-                ip_address=get_real_ip(request), defaults={"request_count": 1}
+                ip_address=str(get_real_ip(request)),
+                defaults={"request_count": 1},
             )
             if not created:
                 Visitor.objects.filter(pk=visitor.pk).update(
