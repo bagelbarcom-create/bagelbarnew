@@ -81,8 +81,8 @@ ASGI_APPLICATION = 'config.asgi.application'
 from .db import database_config_from_url
 
 _db_url = (
-    config('DATABASE_URL', default='').strip()
-    or config('POSTGRES_URL', default='').strip()
+    config('POSTGRES_URL', default='').strip()
+    or config('DATABASE_URL', default='').strip()
 )
 if _db_url:
     DATABASES = {
