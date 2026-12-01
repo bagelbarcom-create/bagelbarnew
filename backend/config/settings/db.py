@@ -17,11 +17,11 @@ def _without_pgbouncer_flag(url):
     The pooler is selected by the URL host and port; the flag is unnecessary.
     """
     parts = urlsplit(url)
-    query = urlencode(
+    query = urlencode([
         (key, value)
         for key, value in parse_qsl(parts.query, keep_blank_values=True)
         if key.lower() != "pgbouncer"
-    )
+    ])
     return urlunsplit(parts._replace(query=query))
 
 
